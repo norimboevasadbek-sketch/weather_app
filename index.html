@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Pro X</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1b2e5a 0%, #0a1128 100%);
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .weather-card {
+            width: 100%;
+            max-width: 800px;
+            background: #16223f;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .header svg { color: #ffb300; }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: #202f54;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .search-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        .search-input:focus { border-color: #3b82f6; background: #253763; }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-search { background: #3b82f6; color: #ffffff; padding: 0 24px; }
+        .btn-search:hover { background: #2563eb; }
+        .btn-geo { background: #202f54; color: #ffffff; width: 48px; height: 48px; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-geo:hover { background: #253763; }
+
+        .main-weather {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .location-info h2 { font-size: 36px; font-weight: 700; margin-bottom: 5px; }
+
+        .temperature {
+            font-size: 76px;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .weather-icon {
+            width: 100px;
+            height: 100px;
+            filter: drop-shadow(0 10px 20px rgba(255, 165, 0, 0.3));
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .detail-card {
+            background: #1c2c51;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 18px 10px;
+            text-align: center;
+        }
+
+        .detail-label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
+        .detail-value { font-size: 16px; font-weight: 600; color: #ffffff; }
+
+        .forecast-section h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .forecast-container { display: flex; gap: 10px; justify-content: space-between; }
+
+        .forecast-card {
+            flex: 1;
+            background: #1c2c51;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .forecast-date { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+        .forecast-temp { font-size: 14px; font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+        .forecast-temp-min { font-size: 12px; color: #64748b; }
+
+        @media (max-width: 768px) {
+            .details-grid { grid-template-columns: repeat(2, 1fr); }
+            .forecast-container { flex-wrap: wrap; }
+            .forecast-card { min-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <div class="header">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+            <h1>Weather Pro X</h1>
+        </div>
+
+        <!-- Поиск -->
+        <div class="search-form">
+            <input type="text" id="city-input" class="search-input" placeholder="Введите город..." value="Ташкент">
+            <button id="search-btn" class="btn btn-search">Найти</button>
+            <button class="btn btn-geo">📍</button>
+        </div>
+
+        <!-- Погода -->
+        <div class="main-weather">
+            <div class="location-info">
+                <h2 id="city-name">Ташкент</h2>
+                <div class="temperature" id="main-temp">28°C</div>
+            </div>
+            <svg class="weather-icon" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="25" fill="#FFB300"/>
+                <circle cx="50" cy="50" r="20" fill="#FFA000"/>
+                <path d="M50 10 L50 20 M50 80 L50 90 M10 50 L20 50 M80 50 L90 50 M22 22 L29 29 M71 71 L78 78 M22 78 L29 71 M71 29 L78 22" stroke="#FFA000" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Параметры -->
+        <div class="details-grid">
+            <div class="detail-card">
+                <div class="detail-label">💧 Влажность</div>
+                <div class="detail-value" id="humidity">41%</div>
+            </div>
+            <div class="detail-card">
+                <div class="detail-label">💨 Ветер</div>
+                <div class="detail-value" id="wind">2 км/ч</div>
+            </div>
+            <div class="detail-card">
+                <div class="detail-label">🌡️ Ощущается</div>
+                <div class="detail-value" id="feels-like">29°C</div>
+            </div>
+            <div class="detail-card">
+                <div class="detail-label">📍 Координаты</div>
+                <div class="detail-value" id="coords" style="font-size: 13px;">41.30, 69.24</div>
+            </div>
+        </div>
+
+        <!-- Прогноз -->
+        <div class="forecast-section">
+            <h3>Прогноз на 7 дней</h3>
+            <div class="forecast-container" id="forecast-box">
+                <!-- Карточки дней генерируются через JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Логика работы поиска и обновления данных -->
+    <script>
+        const apiKey = "ТВОЙ_API_КЛЮЧ_ОТ_OPENWEATHER"; // Сюда потом вставишь настоящий ключ
+
+        async function getWeather(city) {
+            if (!city.trim()) return;
+
+            // Если ключа нет, включаем демонстрационный режим (генерацию случайных чисел для любого города)
+            if (apiKey === "5f1569c5d422d795699519a68b756031") {
+                showDemoData(city);
+                return;
+            }
+
+            // Настоящий запрос к серверу погоды (когда добавишь ключ)
+            try {
+                const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=ru`);
+                if (!response.ok) throw new Error("Город не найден");
+                const data = await response.json();
+                
+                // Обновляем интерфейс реальными данными
+                document.getElementById('city-name').innerText = data.name;
+                document.getElementById('main-temp').innerText = `${Math.round(data.main.temp)}°C`;
+                document.getElementById('humidity').innerText = `${data.main.humidity}%`;
+                document.getElementById('wind').innerText = `${Math.round(data.wind.speed * 3.6)} км/ч`;
+                document.getElementById('feels-like').innerText = `${Math.round(data.main.feels_like)}°C`;
+                document.getElementById('coords').innerText = `${data.coord.lat.toFixed(2)}, ${data.coord.lon.toFixed(2)}`;
+            } catch (error) {
+                alert("Ошибка: " + error.message);
+            }
+        }
+
+        // Функция-заглушка: генерирует реалистичные данные для демонстрации
+        function showDemoData(city) {
+            const formattedCity = city.charAt(0).toUpperCase() + city.slice(1);
+            document.getElementById('city-name').innerText = formattedCity;
+            
+            const randomTemp = Math.floor(Math.random() * (38 - 15) + 15);
+            document.getElementById('main-temp').innerText = `${randomTemp}°C`;
+            document.getElementById('humidity').innerText = `${Math.floor(Math.random() * 50 + 30)}%`;
+            document.getElementById('wind').innerText = `${Math.floor(Math.random() * 12 + 1)} км/ч`;
+            document.getElementById('feels-like').innerText = `${randomTemp + (Math.random() > 0.5 ? 1 : -1)}°C`;
+            document.getElementById('coords').innerText = `${(Math.random() * 40 + 20).toFixed(2)}, ${(Math.random() * 50 + 30).toFixed(2)}`;
+            
+            generateForecastHTML(randomTemp);
+        }
+
+        // Генерация прогноза
+        function generateForecastHTML(baseTemp) {
+            const forecastBox = document.getElementById('forecast-box');
+            forecastBox.innerHTML = '';
+            
+            for (let i = 1; i <= 7; i++) {
+                const dayTempMax = baseTemp + Math.floor(Math.random() * 4);
+                const dayTempMin = dayTempMax - Math.floor(Math.random() * 6 + 5);
+                
+                const card = document.createElement('div');
+                card.className = 'forecast-card';
+                card.innerHTML = `
+                    <div class="forecast-date">${18 + i} июня</div>
+                    <div class="forecast-temp">↑ ${dayTempMax}°</div>
+                    <div class="forecast-temp-min">↓ ${dayTempMin}°</div>
+                `;
+                forecastBox.appendChild(card);
+            }
+        }
+
+        // Слушатели событий на кнопку и Enter
+        document.getElementById('search-btn').addEventListener('click', () => {
+            getWeather(document.getElementById('city-input').value);
+        });
+
+        document.getElementById('city-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') getWeather(document.getElementById('city-input').value);
+        });
+
+        // Первый запуск при загрузке страницы
+        generateForecastHTML(28);
+    </script>
+</body>
+</html>
